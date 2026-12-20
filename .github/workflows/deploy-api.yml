@@ -46,6 +46,7 @@ jobs:
           aws ecs describe-task-definition \
             --task-definition the-swagger-api \
             --query taskDefinition \
+            | jq 'del(.enableFaultInjection)' \
             > task-definition-api-current.json
 
       - name: Update ECS task definition with new image
