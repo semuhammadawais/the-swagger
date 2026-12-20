@@ -10,7 +10,7 @@ on:
       # - 'docker-entrypoint.sh'
       # - '.github/workflows/deploy-api.yml'
 env:
-  AWS_REGION: ap-southeast-2
+  AWS_REGION: us-east-1
   ECR_REPOSITORY: the-swagger-api
   ECS_CLUSTER: the-swagger-cluster
   ECS_SERVICE: the-swagger-api-service
@@ -36,20 +36,11 @@ jobs:
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Build, tag, and push API image to ECR
+      - name: Use API image from ECR
         id: build-image
-        env:
-         ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
-          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:latest
-          docker build \
-           -f Dockerfile.api \
-           -t $IMAGE \
-           .
-          docker push $IMAGE
+          IMAGE=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
           echo "image=$IMAGE" >> $GITHUB_OUTPUT
-    
       - name: Download current ECS task definition
         run: |
           aws ecs describe-task-definition \
